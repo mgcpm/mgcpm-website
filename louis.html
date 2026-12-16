@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Louis Hazard · Instagram Dashboard · MGCPM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Poppins,Arial,sans-serif;color:#F4F4F1;background:#0A0A0A;
+ background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:40px 24px 64px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:40px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:4px;font-size:15px}
+.updated{font-size:12px;color:#8E8E8A}
+h1{font-size:40px;margin:0 0 4px;letter-spacing:-1px}
+.sub{color:#9A9A96;margin:0 0 32px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:28px}
+.card{background:#151515;border:1px solid #2A2A2A;border-radius:14px;padding:20px}
+.label{font-size:11px;letter-spacing:1.5px;color:#8E8E8A;font-weight:600;text-transform:uppercase}
+.big{font-size:30px;font-weight:700;margin-top:6px}
+.note{font-size:12px;color:#8E8E8A;margin-top:4px}
+.panel{background:#151515;border:1px solid #2A2A2A;border-radius:14px;padding:22px;margin-bottom:28px}
+.panel h2{font-size:16px;margin:0 0 16px}
+#chart{width:100%;height:240px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:#8E8E8A;font-weight:600;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:10px 8px;border-bottom:1px solid #2A2A2A;cursor:pointer;white-space:nowrap}
+td{padding:11px 8px;border-bottom:1px solid #1F1F1F}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+th.n{text-align:right}
+a{color:#F4F4F1}
+.top td{background:rgba(255,255,255,.05)}
+.empty{text-align:center;color:#8E8E8A;padding:40px 0}
+footer{text-align:center;font-size:12px;color:#6E6E6A;margin-top:40px}
+@media(max-width:600px){h1{font-size:30px}.hide-m{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="5"/><path d="M72 28 L30 48 L48 52 L52 70 Z" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg>MGCPM</div>
+  <div class="updated" id="updated">Loading…</div>
+ </header>
+ <h1>Louis Hazard</h1>
+ <p class="sub">Instagram reels · live results</p>
+
+ <div class="stats">
+  <div class="card"><div class="label">Total views</div><div class="big" id="sViews">–</div></div>
+  <div class="card"><div class="label">Reels posted</div><div class="big" id="sPosts">–</div></div>
+  <div class="card"><div class="label">Average views</div><div class="big" id="sAvg">–</div></div>
+  <div class="card"><div class="label">Engagement rate</div><div class="big" id="sEr">–</div><div class="note" id="sErNote"></div></div>
+  <div class="card"><div class="label">Top reel</div><div class="big" id="sTop">–</div><div class="note" id="sTopNote"></div></div>
+ </div>
+
+ <div class="panel"><h2>Views per reel</h2><svg id="chart" role="img" aria-label="Views per reel"></svg></div>
+
+ <div class="panel"><h2>All reels</h2>
+  <table>
+   <thead><tr><th data-k="post">#</th><th data-k="date">Date</th><th class="n" data-k="views">Views</th><th class="n hide-m" data-k="likes">Likes</th><th class="n hide-m" data-k="comments">Comments</th><th class="n hide-m" data-k="shares">Shares</th><th>Link</th></tr></thead>
+   <tbody id="rows"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+  </table>
+ </div>
+ <footer>Powered by MGCPM · mgcpm.com</footer>
+</div>
+
+<script>
+const SHEET_ID = "1xftEvqn_NJkQw3-qgOtjvEsonu49D7OX6WidmAU3l6w";
+const GID = "325282488";
+const URLS = [
+  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${GID}`,
+  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${GID}`
+];
+
+function parseCSV(t){
+  const rows=[];let row=[],cur="",q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){ if(c=='"'){ if(t[i+1]=='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+    else if(c=='"') q=true;
+    else if(c==','){row.push(cur);cur="";}
+    else if(c=='\n'||c=='\r'){ if(c=='\r'&&t[i+1]=='\n') i++; row.push(cur);rows.push(row);row=[];cur=""; }
+    else cur+=c;}
+  if(cur!==""||row.length){row.push(cur);rows.push(row);}
+  return rows;
+}
+const num=v=>{const x=String(v||"").replace(/[^0-9.\-]/g,"");return x===""?null:Number(x);};
+const fmt=n=>n==null?"–":n>=1e6?(n/1e6).toFixed(n>=1e7?1:2).replace(/\.?0+$/,"")+"M":n>=1e3?(n/1e3).toFixed(n>=1e5?0:1).replace(/\.0$/,"")+"k":String(Math.round(n));
+const full=n=>n==null?"–":Math.round(n).toLocaleString("en-GB");
+function parseDate(s){const m=String(s||"").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?new Date(+m[3],+m[2]-1,+m[1]):null;}
+
+let DATA=[],sortK="post",sortAsc=true;
+
+async function load(){
+  for(const u of URLS){
+    try{const r=await fetch(u,{cache:"no-store"}); if(!r.ok) continue; const t=await r.text(); if(t.trim().startsWith("<")) continue; return t;}catch(e){}
+  }
+  return null;
+}
+
+function render(){
+  const tb=document.getElementById("rows");
+  if(!DATA.length){tb.innerHTML='<tr><td colspan="7" class="empty">No reels added yet.</td></tr>';drawChart([]);return;}
+  const views=DATA.map(d=>d.views||0),total=views.reduce((a,b)=>a+b,0);
+  const withLikes=DATA.filter(d=>d.likes!=null&&d.views);
+  const engV=withLikes.reduce((a,d)=>a+d.views,0);
+  const eng=withLikes.reduce((a,d)=>a+(d.likes||0)+(d.comments||0)+(d.shares||0),0);
+  const top=DATA.reduce((a,b)=>(b.views||0)>(a.views||0)?b:a);
+  document.getElementById("sViews").textContent=fmt(total);
+  document.getElementById("sPosts").textContent=DATA.length;
+  document.getElementById("sAvg").textContent=fmt(total/DATA.length);
+  document.getElementById("sEr").textContent=engV?(eng/engV*100).toFixed(1)+"%":"–";
+  document.getElementById("sErNote").textContent=withLikes.length<DATA.length?`From ${withLikes.length} reels with public likes`:"";
+  document.getElementById("sTop").textContent=fmt(top.views);
+  document.getElementById("sTopNote").textContent=top.date?"Posted "+top.date:"";
+  const s=[...DATA].sort((a,b)=>{let x=a[sortK],y=b[sortK];
+    if(sortK==="date"){x=parseDate(x)||0;y=parseDate(y)||0;}
+    if(x==null)x=-1;if(y==null)y=-1;return (x>y?1:x<y?-1:0)*(sortAsc?1:-1);});
+  tb.innerHTML=s.map(d=>`<tr class="${d===top?"top":""}"><td>${d.post??""}</td><td>${d.date||""}</td><td class="n">${full(d.views)}</td><td class="n hide-m">${d.likes==null?"Hidden":full(d.likes)}</td><td class="n hide-m">${full(d.comments)}</td><td class="n hide-m">${full(d.shares)}</td><td>${d.link?`<a href="${encodeURI(d.link)}" target="_blank" rel="noopener">View</a>`:""}</td></tr>`).join("");
+  drawChart(DATA);
+}
+
+function drawChart(d){
+  const svg=document.getElementById("chart"),W=svg.clientWidth||900,H=240,p={l:44,r:8,t:10,b:24};
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  if(!d.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#8E8E8A" text-anchor="middle" font-size="13">No data yet</text>`;return;}
+  const max=Math.max(...d.map(x=>x.views||0))||1,n=d.length,bw=(W-p.l-p.r)/n,ih=H-p.t-p.b;
+  let g="";for(let i=0;i<=4;i++){const v=max*i/4,y=p.t+ih-ih*i/4;g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y}" y2="${y}" stroke="#262626"/><text x="${p.l-8}" y="${y+4}" fill="#8E8E8A" font-size="11" text-anchor="end">${fmt(v)}</text>`;}
+  const bars=d.map((x,i)=>{const h=ih*(x.views||0)/max,y=p.t+ih-h,X=p.l+i*bw+bw*.15;return `<rect x="${X}" y="${y}" width="${Math.max(bw*.7,1)}" height="${h}" rx="3" fill="#F4F4F1"><title>#${x.post} · ${x.date} · ${full(x.views)} views</title></rect>`;}).join("");
+  const step=Math.ceil(n/12);const labels=d.map((x,i)=>i%step?"":`<text x="${p.l+i*bw+bw/2}" y="${H-6}" fill="#8E8E8A" font-size="11" text-anchor="middle">${x.post}</text>`).join("");
+  svg.innerHTML=g+bars+labels;
+}
+
+document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortAsc=sortK===k?!sortAsc:k==="post";sortK=k;render();});
+window.addEventListener("resize",()=>drawChart(DATA));
+
+(async()=>{
+  const t=await load();
+  if(!t){document.getElementById("updated").textContent="Couldn't load data";document.getElementById("rows").innerHTML='<tr><td colspan="7" class="empty">Data unavailable right now.</td></tr>';return;}
+  const r=parseCSV(t).filter(x=>x.some(c=>String(c).trim()!==""));
+  const h=r.shift().map(x=>x.trim().toLowerCase());
+  const ix=k=>h.indexOf(k);
+  DATA=r.map(c=>({post:num(c[ix("post")]),date:(c[ix("date")]||"").trim(),views:num(c[ix("views")]),likes:num(c[ix("likes")]),comments:num(c[ix("comments")]),shares:num(c[ix("shares")]),link:(c[ix("link")]||"").trim()})).filter(d=>d.views!=null);
+  document.getElementById("updated").textContent="Updated "+new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+  render();
+})();
+</script>
+</body>
+</html>
