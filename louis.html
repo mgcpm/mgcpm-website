@@ -33,7 +33,9 @@ a{color:#F4F4F1}
 .top td{background:rgba(255,255,255,.05)}
 .empty{text-align:center;color:#8E8E8A;padding:40px 0}
 footer{text-align:center;font-size:12px;color:#6E6E6A;margin-top:40px}
-@media(max-width:600px){h1{font-size:30px}.hide-m{display:none}}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -8px}
+.tscroll table{min-width:0}
+@media(max-width:600px){h1{font-size:30px}table{font-size:11px}th{font-size:9px;letter-spacing:.5px}th,td{padding:9px 4px}.panel{padding:14px}.yr{display:none}}
 </style>
 </head>
 <body>
@@ -56,10 +58,10 @@ footer{text-align:center;font-size:12px;color:#6E6E6A;margin-top:40px}
  <div class="panel"><h2>Views per reel</h2><svg id="chart" role="img" aria-label="Views per reel"></svg></div>
 
  <div class="panel"><h2>All reels</h2>
-  <table>
-   <thead><tr><th data-k="post">#</th><th data-k="date">Date</th><th class="n" data-k="views">Views</th><th class="n hide-m" data-k="likes">Likes</th><th class="n hide-m" data-k="comments">Comments</th><th class="n hide-m" data-k="shares">Shares</th><th>Link</th></tr></thead>
+  <div class="tscroll"><table>
+   <thead><tr><th data-k="post">#</th><th data-k="date">Date</th><th class="n" data-k="views">Views</th><th class="n" data-k="likes">Likes</th><th class="n" data-k="comments">Comments</th><th class="n" data-k="shares">Shares</th><th>Link</th></tr></thead>
    <tbody id="rows"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
-  </table>
+  </table></div>
  </div>
  <footer>Powered by MGCPM · mgcpm.com</footer>
 </div>
@@ -115,7 +117,7 @@ function render(){
   const s=[...DATA].sort((a,b)=>{let x=a[sortK],y=b[sortK];
     if(sortK==="date"){x=parseDate(x)||0;y=parseDate(y)||0;}
     if(x==null)x=-1;if(y==null)y=-1;return (x>y?1:x<y?-1:0)*(sortAsc?1:-1);});
-  tb.innerHTML=s.map(d=>`<tr class="${d===top?"top":""}"><td>${d.post??""}</td><td>${d.date||""}</td><td class="n">${full(d.views)}</td><td class="n hide-m">${d.likes==null?"Hidden":full(d.likes)}</td><td class="n hide-m">${full(d.comments)}</td><td class="n hide-m">${full(d.shares)}</td><td>${d.link?`<a href="${encodeURI(d.link)}" target="_blank" rel="noopener">View</a>`:""}</td></tr>`).join("");
+  tb.innerHTML=s.map(d=>`<tr class="${d===top?"top":""}"><td>${d.post??""}</td><td>${(d.date||"").replace(/(\d{1,2}\/\d{1,2})(\/\d{4})/,'$1<span class="yr">$2</span>')}</td><td class="n">${full(d.views)}</td><td class="n">${d.likes==null?"Hidden":full(d.likes)}</td><td class="n">${full(d.comments)}</td><td class="n">${full(d.shares)}</td><td>${d.link?`<a href="${encodeURI(d.link)}" target="_blank" rel="noopener">View</a>`:""}</td></tr>`).join("");
   drawChart(DATA);
 }
 
