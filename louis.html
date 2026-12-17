@@ -59,8 +59,8 @@ footer{text-align:center;font-size:12px;color:#6E6E6A;margin-top:40px}
 
  <div class="panel"><h2>All reels</h2>
   <div class="tscroll"><table>
-   <thead><tr><th data-k="post">#</th><th data-k="date">Date</th><th class="n" data-k="views">Views</th><th class="n" data-k="likes">Likes</th><th class="n" data-k="comments">Comments</th><th class="n" data-k="shares">Shares</th><th>Link</th></tr></thead>
-   <tbody id="rows"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+   <thead><tr><th data-k="post">#</th><th data-k="date">Date</th><th class="n" data-k="views">Views</th><th class="n" data-k="likes">Likes</th><th class="n" data-k="comments">Comments</th><th class="n" data-k="shares">Shares</th><th class="n" data-k="er">Eng.</th><th>Link</th></tr></thead>
+   <tbody id="rows"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
   </table></div>
  </div>
  <footer>Powered by MGCPM · mgcpm.com</footer>
@@ -101,7 +101,7 @@ async function load(){
 
 function render(){
   const tb=document.getElementById("rows");
-  if(!DATA.length){tb.innerHTML='<tr><td colspan="7" class="empty">No reels added yet.</td></tr>';drawChart([]);return;}
+  if(!DATA.length){tb.innerHTML='<tr><td colspan="8" class="empty">No reels added yet.</td></tr>';drawChart([]);return;}
   const views=DATA.map(d=>d.views||0),total=views.reduce((a,b)=>a+b,0);
   const withLikes=DATA.filter(d=>d.likes!=null&&d.views);
   const engV=withLikes.reduce((a,d)=>a+d.views,0);
@@ -117,7 +117,7 @@ function render(){
   const s=[...DATA].sort((a,b)=>{let x=a[sortK],y=b[sortK];
     if(sortK==="date"){x=parseDate(x)||0;y=parseDate(y)||0;}
     if(x==null)x=-1;if(y==null)y=-1;return (x>y?1:x<y?-1:0)*(sortAsc?1:-1);});
-  tb.innerHTML=s.map(d=>`<tr class="${d===top?"top":""}"><td>${d.post??""}</td><td>${(d.date||"").replace(/(\d{1,2}\/\d{1,2})(\/\d{4})/,'$1<span class="yr">$2</span>')}</td><td class="n">${full(d.views)}</td><td class="n">${d.likes==null?"Hidden":full(d.likes)}</td><td class="n">${full(d.comments)}</td><td class="n">${full(d.shares)}</td><td>${d.link?`<a href="${encodeURI(d.link)}" target="_blank" rel="noopener">View</a>`:""}</td></tr>`).join("");
+  tb.innerHTML=s.map(d=>`<tr class="${d===top?"top":""}"><td>${d.post??""}</td><td>${(d.date||"").replace(/(\d{1,2}\/\d{1,2})(\/\d{4})/,'$1<span class="yr">$2</span>')}</td><td class="n">${full(d.views)}</td><td class="n">${d.likes==null?"Hidden":full(d.likes)}</td><td class="n">${full(d.comments)}</td><td class="n">${full(d.shares)}</td><td class="n">${d.er==null?"–":d.er.toFixed(1)+"%"}</td><td>${d.link?`<a href="${encodeURI(d.link)}" target="_blank" rel="noopener">View</a>`:""}</td></tr>`).join("");
   drawChart(DATA);
 }
 
@@ -137,11 +137,12 @@ window.addEventListener("resize",()=>drawChart(DATA));
 
 (async()=>{
   const t=await load();
-  if(!t){document.getElementById("updated").textContent="Couldn't load data";document.getElementById("rows").innerHTML='<tr><td colspan="7" class="empty">Data unavailable right now.</td></tr>';return;}
+  if(!t){document.getElementById("updated").textContent="Couldn't load data";document.getElementById("rows").innerHTML='<tr><td colspan="8" class="empty">Data unavailable right now.</td></tr>';return;}
   const r=parseCSV(t).filter(x=>x.some(c=>String(c).trim()!==""));
   const h=r.shift().map(x=>x.trim().toLowerCase());
   const ix=k=>h.indexOf(k);
   DATA=r.map(c=>({post:num(c[ix("post")]),date:(c[ix("date")]||"").trim(),views:num(c[ix("views")]),likes:num(c[ix("likes")]),comments:num(c[ix("comments")]),shares:num(c[ix("shares")]),link:(c[ix("link")]||"").trim()})).filter(d=>d.views!=null);
+  DATA.forEach(d=>{d.er=(d.likes!=null&&d.views)?((d.likes||0)+(d.comments||0)+(d.shares||0))/d.views*100:null;});
   document.getElementById("updated").textContent="Updated "+new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
   render();
 })();
